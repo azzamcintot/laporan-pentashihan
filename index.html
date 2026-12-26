@@ -921,6 +921,19 @@ function splitScript(line){
   return segs;
 }
 
+/* ukuran asli JPEG; gambar dari database tidak menyimpan w/h */
+function jpegSize(dataUrl){
+  var b=atob(dataUrl.split(",")[1]), i=2;
+  function c(k){ return b.charCodeAt(k); }
+  while(i+9<b.length){
+    if(c(i)!==0xFF){ i++; continue; }
+    var m=c(i+1);
+    if(m===0xFF){ i++; continue; }
+    if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC) return {w:c(i+7)*256+c(i+8), h:c(i+5)*256+c(i+6)};
+    i+=2+c(i+2)*256+c(i+3);
+  }
+  throw new Error("Ukuran gambar tidak terbaca. Hapus gambar itu lalu masukkan ulang.");
+}
 function buildDoc(xmlString, ctx, p, opt){
   var doc=new DOMParser().parseFromString(xmlString,"application/xml");
   if(doc.getElementsByTagName("parsererror").length) throw new Error("Template Word tidak bisa dibaca.");
@@ -1032,6 +1045,7 @@ function buildDoc(xmlString, ctx, p, opt){
     var pp=kids(tc,"p")[0]; if(!pp) return;
     var idx=ctx.images.length+1, rid="rIdPS"+idx, name="pentashih_"+idx+".jpeg";
     ctx.images.push({rid:rid,name:name,b64:img.data.split(",")[1]});
+    if(!(img.w>0&&img.h>0)){ var d=jpegSize(img.data); img={data:img.data,w:d.w,h:d.h}; }
     var maxW=Math.round((cellWidthTwips(tc)-230)*635), maxH=2300000;
     var cx=Math.min(maxW,img.w*9525), cy=Math.round(cx*img.h/img.w);
     if(cy>maxH){ cy=maxH; cx=Math.round(cy*img.w/img.h); }
