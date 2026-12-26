@@ -1173,7 +1173,7 @@ async function downloadProject(p, button){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
     p.downloaded=Date.now();
-    sb.from("projects").update({downloaded_at:new Date().toISOString()}).eq("id",p.id).catch(function(){});
+    sb.from("projects").update({downloaded_at:new Date().toISOString()}).eq("id",p.id).then(null,function(){});
     toast("Selesai: "+name);
     if(ui.view==="home") renderHome();
   }catch(e){
